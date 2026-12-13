@@ -1,0 +1,131 @@
+
+One important difference: your cloud provider has **already created your database**, so you must not execute `CREATE DATABASE college;`. You will connect directly to the database they provided.
+
+Cloud database created – Status: Live
+
+# **SET 4 – 2. Integrate MySQL Database Services from the Cloud**
+
+## **Step 1: Install MySQL Client**
+
+Open Ubuntu Terminal:
+
+```
+sudo apt update
+sudo apt install mysql-client -y
+```
+
+Check installation:
+
+```
+mysql --version
+```
+
+**Note:** Python MySQL Connector is not required for this experiment because all your database operations are performed using MySQL commands. If your faculty specifically requires Python Connector, install it separately.
+
+## **Step 2: Create a Cloud MySQL Database**
+
+1. Open [https://www.freesqldatabase.com/](https://www.freesqldatabase.com/?utm_source=chatgpt.com)
+2. Register an account.
+3. Create a free MySQL database.
+4. Note down the following connection details:
+
+| Detail        | Your database information   |
+| ------------- | --------------------------- |
+| Hostname      | `sql12.freesqldatabase.com` |
+| Database name | `sql12842588`               |
+| Username      | `sql12842588`               |
+| Password      | '81AzchpLXl'      |
+| Port          | `3306`                      |
+
+Your database has already been created successfully, so you can skip this step during your next practical attempt.
+
+## **Step 3: Connect to the Cloud MySQL Database**
+
+Open Ubuntu Terminal and execute:
+
+```
+mysql -h sql12.freesqldatabase.com -P 3306 -u sql12842588 -p
+```
+
+Enter your database password when prompted.
+
+If the connection is successful, you will see:
+
+```
+Welcome to the MySQL monitor.
+mysql>
+```
+
+## **Step 4: Select Database and Create Table**
+
+Execute these SQL commands inside MySQL:
+
+```
+USE sql12842588;
+
+CREATE TABLE students (
+    id INT PRIMARY KEY,
+    name VARCHAR(50),
+    department VARCHAR(50)
+);
+```
+
+Your database is already created by the cloud provider. Therefore, use `USE` instead of `CREATE DATABASE`.
+
+## **Step 5: Insert Records**
+
+```
+INSERT INTO students VALUES
+(30, 'Short-1', 'CSE - AIML'),
+(74, 'Short-2', 'CSE - AIML');
+```
+
+## **Step 6: Retrieve Records**
+
+```
+SELECT * FROM students;
+```
+
+## **Step 7: Update a Record**
+
+```
+UPDATE students
+SET department = 'IT'
+WHERE id = 30;
+```
+
+Check the updated record:
+
+```
+SELECT * FROM students;
+```
+
+## **Step 8: Delete a Record**
+
+```
+DELETE FROM students WHERE id = 74;
+
+SELECT * FROM students;
+```
+
+## **Step 9: Exit MySQL**
+
+```
+EXIT;
+```
+
+## **Important corrections before your practical**
+
+1. Your database is already created, so don't execute `CREATE DATABASE college;`.
+2. Use `USE sql12842588;` to select your actual database.
+3. Use ID `30` for UPDATE and ID `74` for DELETE because those are the IDs you inserted.
+4. Run the INSERT command only once. Running it again will produce a duplicate primary-key error.
+5. Your college computer needs internet access and permission to connect to the cloud MySQL server.
+
+Password security
+
+You pasted your actual database password into this conversation. Please arrange to change or rotate it with the provider before using the database. Do not share the replacement password.
+
+**One final clarification:** You can keep these instructions ready on Windows. You don't need to install anything on your Windows computer right now. When you reach your college Ubuntu lab, follow these steps in order.
+
+This is your corrected, practical-ready version of Set 4, Experiment 2.
