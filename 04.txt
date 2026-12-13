@@ -1,0 +1,142 @@
+1. Implement a Chat Server.
+STEP 1: CREATE A NEW FOLDER
+
+mkdir -p ~/ChatLab
+cd ~/ChatLab
+
+STEP 2: CREATE ChatServer.java
+cat > ChatServer.java <<'EOF'
+
+import java.net.*;
+import java.io.*;
+import java.util.*;
+class ChatServer {
+static Set<PrintWriter> clients = new HashSet<>();
+public static void main(String[] args) throws Exception {
+ServerSocket ss = new ServerSocket(5123);
+System.out.println("Chat server started...");
+while (true) {
+Socket s = ss.accept();
+PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+synchronized (clients) { clients.add(out); }
+new Thread(() -> {
+try {
+BufferedReader in = new BufferedReader(
+new InputStreamReader(s.getInputStream()));
+String msg;
+while ((msg = in.readLine()) != null &&
+!msg.equalsIgnoreCase("quit")) {
+synchronized (clients) {
+for (PrintWriter c : clients) c.println(msg);
+}
+}
+} catch (Exception e) {
+System.out.println("Client disconnected.");
+} finally {
+synchronized (clients) { clients.remove(out); }
+try { s.close(); } catch (Exception e) {}
+}
+}).start();
+}
+}
+}
+
+EOF
+This server accepts multiple clients, creates a separate thread for each client, and broadcasts received messages to all
+connected clients.
+
+STEP 3: CREATE ChatClient.java
+cat > ChatClient.java <<'EOF'
+import java.net.*;
+import java.io.*;
+class ChatClient {
+public static void main(String[] args) throws Exception {
+Socket s = new Socket("localhost", 5123);
+BufferedReader kb = new BufferedReader(
+new InputStreamReader(System.in));
+BufferedReader in = new BufferedReader(
+new InputStreamReader(s.getInputStream()));
+PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+new Thread(() -> {
+try {
+String msg;
+while ((msg = in.readLine()) != null)
+System.out.println(msg);
+} catch (Exception e) {}
+}).start();
+String msg;
+while ((msg = kb.readLine()) != null) {
+out.println(msg);
+if (msg.equalsIgnoreCase("quit")) break;
+}
+s.close();
+}
+}
+EOF
+
+STEP 4: COMPILE THE PROGRAMS
+
+javac ChatServer.java ChatClient.java
+
+STEP 5: RUN THE CHAT SERVER
+
+Open Terminal 1:
+cd ~/ChatLab
+java ChatServer
+
+STEP 6: RUN TWO CHAT CLIENTS
+
+Open Terminal 2:
+cd ~/ChatLab
+java ChatClient
+Open Terminal 3:
+cd ~/ChatLab
+java ChatClient
+2. Integrate MySQL Database Services from the Cloud.
+Step 1: Install MySQL Client and Python MySQL Connector
+Open Ubuntu terminal:
+sudo apt update
+sudo apt install mysql-client python3-pip -y
+pip install mysql-connector-python --break-system-packages
+Step 2: Create a Cloud MySQL Database
+
+1. Open https://www.freesqldatabase.com/
+2. Check whether free MySQL database registration is available.
+3. Register and create your database, if the service permits.
+4. Note down the following connection details:
+- Hostname
+- Username
+- Password
+- Database Name
+- Port (usually 3306)
+
+Step 3: Connect to the Cloud MySQL Database
+Replace the details with your actual credentials:
+mysql -h YOUR_HOSTNAME -P 3306 -u YOUR_USERNAME -p
+Enter your password when prompted.
+Step 4: Create a Database and Table :
+Execute these SQL commands inside MySQL:
+CREATE DATABASE college;
+USE college;
+CREATE TABLE students (
+id INT PRIMARY KEY,
+name VARCHAR(50),
+department VARCHAR(50)
+);
+
+Step 5: Insert Records :
+INSERT INTO students VALUES
+
+(30, 'Short-1', 'CSE - AIML'),
+(74, 'Short-2', 'CSE - AIML');
+Step 6: Retrieve Records
+SELECT * FROM students;
+Step 7: Update a Record
+UPDATE students
+SET department = 'IT'
+WHERE id = 1;
+Check the updated record:
+SELECT * FROM students;
+Step 8: Delete a Record
+DELETE FROM students WHERE id = 2;
+SELECT * FROM students;
